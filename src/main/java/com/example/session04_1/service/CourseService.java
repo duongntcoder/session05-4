@@ -14,6 +14,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import com.example.session04_1.response.PageResponse;
 import com.example.session04_1.entity.CourseStatus;
+import com.example.session04_1.dto.CourseResponseV2;
+import java.util.List;
 @Service
 public class CourseService {
 
@@ -143,5 +145,9 @@ public class CourseService {
             responsePage.getTotalPages(),
             responsePage.isLast()
     );
+
 }
+    public List<CourseResponseV2> getAllCourseProjection() {
+        return courseRepository.findAllCourseProjection();
+    }
 }

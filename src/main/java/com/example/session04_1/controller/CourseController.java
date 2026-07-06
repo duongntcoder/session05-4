@@ -10,6 +10,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.session04_1.entity.CourseStatus;
+import com.example.session04_1.dto.CourseResponseV2;
+import java.util.List;
 @RestController
 @RequestMapping("/courses")
 public class CourseController {
@@ -19,7 +21,20 @@ public class CourseController {
     public CourseController(CourseService courseService) {
         this.courseService = courseService;
     }
+    @GetMapping("/projection")
+    public ResponseEntity<ApiResponse<List<CourseResponseV2>>> getCourseProjection() {
 
+        List<CourseResponseV2> data = courseService.getAllCourseProjection();
+
+        ApiResponse<List<CourseResponseV2>> response =
+                new ApiResponse<>(
+                        true,
+                        "Get courses successfully",
+                        data
+                );
+
+        return ResponseEntity.ok(response);
+    }
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getAllCourses(
 
