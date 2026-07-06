@@ -9,7 +9,7 @@ import com.example.session04_1.service.CourseService;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.example.session04_1.entity.CourseStatus;
 @RestController
 @RequestMapping("/courses")
 public class CourseController {
@@ -29,11 +29,19 @@ public class CourseController {
 
             @RequestParam(required = false) String sortBy,
 
-            @RequestParam(defaultValue = "DESC") Sort.Direction direction
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction,
+
+            @RequestParam(defaultValue = "ACTIVE") CourseStatus status
     ) {
 
         PageResponse<CourseResponse> data =
-                courseService.getPagedCourses(page, size, sortBy, direction);
+                courseService.getPagedCoursesByStatus(
+                        page,
+                        size,
+                        sortBy,
+                        direction,
+                        status
+                );
 
         ApiResponse<PageResponse<CourseResponse>> response =
                 new ApiResponse<>(
@@ -44,7 +52,6 @@ public class CourseController {
 
         return ResponseEntity.ok(response);
     }
-
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> create(
             @RequestBody CourseCreateRequest request) {

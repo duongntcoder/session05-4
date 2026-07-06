@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import com.example.session04_1.response.PageResponse;
+import com.example.session04_1.entity.CourseStatus;
 @Service
 public class CourseService {
 
@@ -98,4 +99,49 @@ public class CourseService {
                 responsePage.isLast()
         );
     }
+    public PageResponse<CourseResponse> getPagedCoursesByStatus(
+        int page,
+        int size,
+        String sortBy,
+        Sort.Direction direction,
+        CourseStatus status) {
+
+    if (page < 0) {
+        page = 0;
+    }
+
+    if (sortBy == null || sortBy.isBlank()) {
+        sortBy = "id";
+    }
+
+    Pageable pageable =
+            PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+    Page<Course> coursePage =
+            courseRepository.findAllByStatus(status, pageable);
+
+    Page<CourseResponse> responsePage = coursePage.map(course -> {
+
+        CourseResponse response = new CourseResponse();
+
+        response.setId(course.getId());
+        response.setTitle(course.getTitle());
+        response.setStatus(course.getStatus().name());
+
+        if (course.getInstructor() != null) {
+            response.setInstructorName(course.getInstructor().getName());
+        }
+
+        return response;
+    });
+
+    return new PageResponse<>(
+            responsePage.getContent(),
+            responsePage.getNumber(),
+            responsePage.getSize(),
+            responsePage.getTotalElements(),
+            responsePage.getTotalPages(),
+            responsePage.isLast()
+    );
+}
 }
