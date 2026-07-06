@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import com.example.session04_1.response.PageResponse;
 @Service
 public class CourseService {
 
@@ -51,7 +52,8 @@ public class CourseService {
 
         return courseRepository.save(course);
     }
-    public Page<CourseResponse> getPagedCourses(
+
+    public PageResponse<CourseResponse> getPagedCourses(
             int page,
             int size,
             String sortBy,
@@ -68,10 +70,9 @@ public class CourseService {
         Pageable pageable =
                 PageRequest.of(page, size, Sort.by(direction, sortBy));
 
-        Page<Course> coursePage =
-                courseRepository.findAll(pageable);
+        Page<Course> coursePage = courseRepository.findAll(pageable);
 
-        return coursePage.map(course -> {
+        Page<CourseResponse> responsePage = coursePage.map(course -> {
 
             CourseResponse response = new CourseResponse();
 
@@ -87,5 +88,14 @@ public class CourseService {
 
             return response;
         });
+
+        return new PageResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages(),
+                responsePage.isLast()
+        );
     }
 }

@@ -1,15 +1,15 @@
 package com.example.session04_1.controller;
 
 import com.example.session04_1.dto.CourseCreateRequest;
-import com.example.session04_1.dto.CourseUpdateRequest;
 import com.example.session04_1.dto.CourseResponse;
+import com.example.session04_1.dto.CourseUpdateRequest;
 import com.example.session04_1.response.ApiResponse;
+import com.example.session04_1.response.PageResponse;
 import com.example.session04_1.service.CourseService;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 @RequestMapping("/courses")
 public class CourseController {
@@ -19,8 +19,9 @@ public class CourseController {
     public CourseController(CourseService courseService) {
         this.courseService = courseService;
     }
+
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getAllCourses(
+    public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getAllCourses(
 
             @RequestParam(defaultValue = "0") int page,
 
@@ -31,10 +32,10 @@ public class CourseController {
             @RequestParam(defaultValue = "DESC") Sort.Direction direction
     ) {
 
-        Page<CourseResponse> data =
+        PageResponse<CourseResponse> data =
                 courseService.getPagedCourses(page, size, sortBy, direction);
 
-        ApiResponse<Page<CourseResponse>> response =
+        ApiResponse<PageResponse<CourseResponse>> response =
                 new ApiResponse<>(
                         true,
                         "Get courses successfully",
@@ -43,6 +44,7 @@ public class CourseController {
 
         return ResponseEntity.ok(response);
     }
+
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> create(
             @RequestBody CourseCreateRequest request) {
@@ -50,9 +52,11 @@ public class CourseController {
         courseService.createCourse(request);
 
         ApiResponse<Void> response =
-                new ApiResponse<>(true,
+                new ApiResponse<>(
+                        true,
                         "Course created successfully",
-                        null);
+                        null
+                );
 
         return ResponseEntity.ok(response);
     }
@@ -65,9 +69,11 @@ public class CourseController {
         courseService.updateCourse(id, request);
 
         ApiResponse<Void> response =
-                new ApiResponse<>(true,
+                new ApiResponse<>(
+                        true,
                         "Course updated successfully",
-                        null);
+                        null
+                );
 
         return ResponseEntity.ok(response);
     }
